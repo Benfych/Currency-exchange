@@ -1,13 +1,11 @@
 from http.server import BaseHTTPRequestHandler
-from ..
 
 class Handler(BaseHTTPRequestHandler):
     def __init__(self, request, client_address, server, bd):
         super().__init__(request, client_address, server)
         self._BD = bd
 
-
-    def do_GET(self, ):
+    def do_GET(self):
         path = self.path.split(sep='/')[1::]
 
         if path[0] == "currencies":

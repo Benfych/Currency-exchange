@@ -1,6 +1,6 @@
 from http.server import HTTPServer
 from src.backend import Handler
-
+from src.backend import NoModelException, NoViewException
 
 class HttpServer:
     def __init__(self, ip, port):
@@ -15,6 +15,12 @@ class HttpServer:
             webServer.serve_forever()
         except KeyboardInterrupt:
             print("Работа сервера прервана")
+
+        except NoModelException as e:
+            print(e)
+
+        except NoViewException as e:
+            print(e)
 
         webServer.server_close()
         print("Сервер остановлен...")

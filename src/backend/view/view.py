@@ -8,7 +8,5 @@ class View(ABC):
     def __init__(self):
         pass
 
-    @abstractmethod
-    def request(self):
-        pass
+
 
