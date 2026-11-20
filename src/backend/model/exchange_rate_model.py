@@ -5,3 +5,5 @@ class ExchangeRatesModel(Model):
         super().__init__(bd)
 
 
+
+
