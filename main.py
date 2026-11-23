@@ -1,14 +1,25 @@
-from config import port, host_name
-from http_server import HttpServer
+from http.server import HTTPServer
+
+from config import port, ip
+from src.backend.bd.sqlite import connect
 
 def main():
-    PORT = port
-    IP = host_name
-    server = HttpServer(IP, PORT)
-    server.server_start()
+    server_port = port
+    server_ip = ip
+    BD = connect
+
+    webServer = HTTPServer(SERVER_IP, SERVER_PORT, Handler)
+
+    print(f"Сервер запущен: http://{SERVER_IP}:{SERVER_IP}")
+
+    try:
+        webServer.serve_forever()
+    except KeyboardInterrupt:
+        print("Работа сервера прервана")
+
+    webServer.server_close()
+    print("Сервер остановлен...")
+
 
 if __name__ == '__main__':
     main()
-
-
-

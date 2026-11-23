@@ -1,14 +1,15 @@
-from model import Model
 
 class CurrenciesModel:
-    def __init__(self, bd):
-        super().__init__(bd)
+    def __init__(self, dao):
+        super().__init__(dao)
 
-    def get_all(self):
-        result = self.bd.connect.execute("""SELECT * FROM Currencies""")
-        
 
-    def add(self):
+    def get_all_currencies(self):
         pass
 
+    def get_currency_by_name(self):
+        pass
+
+    def add_new_currency(self):
+        pass
 
