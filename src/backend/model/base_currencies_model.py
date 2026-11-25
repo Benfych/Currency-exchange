@@ -1,11 +1,11 @@
+from .model import Model
 
-class CurrenciesModel:
+class BaseCurrenciesModel(Model):
     def __init__(self, dao):
         super().__init__(dao)
 
-
     def get_all_currencies(self):
-        pass
+        return self._dao.get_all()
 
     def get_currency_by_name(self):
         pass

@@ -4,8 +4,8 @@ class Model(ABC):
     """
     Абстрактный класс моделей
     """
-    def __init__(self, bd):
-        self._BD = bd
+    def __init__(self, dao):
+        self._dao = dao()
 
 
 
