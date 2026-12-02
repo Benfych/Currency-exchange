@@ -26,6 +26,7 @@ def init_db():
     # connect.execute("""
     #                 INSERT INTO Currencies (CODE, FullName, Sign) VALUES ('3', "Euro", "$")
     #                 """)
+
     connect.commit()
     cursor.close()
 

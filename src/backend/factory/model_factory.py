@@ -1,4 +1,4 @@
-from model import BaseCurrenciesModel, BaseExchangeRatesModel
+from ..model import BaseCurrenciesModel, BaseExchangeRatesModel
 
 class ModelFactory:
 

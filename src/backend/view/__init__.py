@@ -1,1 +1,1 @@
-from .view import View
+from .currencies_view import CurrenciesView
