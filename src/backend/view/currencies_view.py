@@ -65,6 +65,3 @@ class CurrenciesView:
         result_json = json.dumps(response_sample, ensure_ascii=False, indent=2)
         return result_json
 
-
-
-

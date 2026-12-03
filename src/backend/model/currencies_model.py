@@ -2,7 +2,7 @@ from .model import Model
 from .data_object import DataObject
 from ..exceptions import BDUnavailable
 
-class BaseCurrenciesModel(Model):
+class CurrenciesModel(Model):
     def __init__(self, dao):
         super().__init__(dao)
 
