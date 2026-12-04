@@ -5,14 +5,21 @@ class View(ABC):
     абстрактный класс для view
 
     """
-    def __init__(self, json_sample):
-        json_sample = None
-
-
     @abstractmethod
-    def to_json(self):
+    def to_json_success(self):
+        """
+        Абстрактый метод, сериализующий успешный ответ
+
+        """
         pass
 
+    @abstractmethod
+    def to_json_error(self):
+        """
+        Абстрактый метод, сериализующий ответ с ошибкой
+
+        """
+        pass
 
 
 

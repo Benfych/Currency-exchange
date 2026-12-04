@@ -1,7 +1,7 @@
 class Registry:
     """
-    Патерн регистра, создан для удобнвого добавления model/view
-    и получения их из handler
+    Патерн регистра, создан для удобнвого добавления model/views
+    и получения их в handler
 
 
     """
@@ -27,9 +27,9 @@ class Registry:
     @classmethod
     def add_view(cls, view_name, view_class):
         """
+        Добавление view в регистр
         :param view_name:
         :param view_class:
-        :return:
         """
 
         cls._views[view_name] = {
@@ -38,8 +38,14 @@ class Registry:
 
     @classmethod
     def get_model(cls, model_name):
-        return cls._models[model_name]["model_class"](cls.models["dao_class"]())
+        """
+        Получения model из регистра
+
+        :param model_name: имя требуемой model
+        :return model(dao): экземпляр выбранной model с прброшенным DAO
+        """
+        return cls._models[model_name]["model_class"](cls._models[model_name]["dao_class"])
 
     @classmethod
     def get_view(cls, view_name):
-        return cls._views[view_name]["view_name"]
+        return cls._views[view_name]["view_class"]

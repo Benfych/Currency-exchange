@@ -1,6 +1,4 @@
 from .model import Model
-from .data_object import DataObject
-from ..exceptions import BDUnavailable
 
 class CurrenciesModel(Model):
     def __init__(self, dao):

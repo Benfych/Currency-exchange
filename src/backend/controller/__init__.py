@@ -1,2 +1,2 @@
-from .base_handler import BaseHandler
+from .handler import Handler
 

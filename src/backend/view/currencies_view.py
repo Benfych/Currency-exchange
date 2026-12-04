@@ -32,18 +32,10 @@ class CurrenciesView:
 
     """
 
-    @classmethod
-    def to_json(cls, data_object):
-        response_code = data_object.response_code
-        if response_code == 200:
-            return cls._to_json_success(data_object.data)
-        elif response_code == 500:
-            return cls._to_json_error(data_object)
-
     @staticmethod
-    def _to_json_success(data_object):
+    def to_json_success(data):
         result_list = []
-        for n in data_object:
+        for n in data:
             response_sample = {
                                 "id": n[0],
                                 "name": n[1],
@@ -56,8 +48,7 @@ class CurrenciesView:
         return result_json
 
     @staticmethod
-    def _to_json_error(data_object):
-        data = data_object.data
+    def to_json_error(data):
         response_sample = {
                             "error": data[0][0],
                             "message": data[0][1],
