@@ -38,8 +38,8 @@ class CurrenciesView:
         for n in data:
             response_sample = {
                                 "id": n[0],
-                                "name": n[1],
-                                "code": n[2],
+                                "code": n[1],
+                                "name": n[2],
                                 "sign": n[3]
                                }
             result_list.append(response_sample)

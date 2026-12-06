@@ -1,0 +1,143 @@
+from http.server import BaseHTTPRequestHandler
+from ..exceptions import BDUnavailable, CurrencyCodeMissing, CurrencyNotFound, AppException
+from urllib.parse import parse_qs
+from ..utils import Registry
+import re
+
+class Handler(BaseHTTPRequestHandler):
+    """
+    Контроллер принимающий и реагирующий на HTTP-запросы
+
+    Орудует:
+        - model_data: содержит полезную нагрузку успешного запроса, получает из модели
+        - error_data: содержит полезную нагрузку ответа с ошибкой, получает из объекта ошибки
+    """
+
+    def __init__(self, request, client_address, server):
+        self._registry = Registry
+        self._url_regex = {
+            "/currencies": r"\B/currencies",
+            "/currencies/": r"\B/currencies/([A-Z]{3}|)",
+            "/exchangeRates": r"\B/exchangeRates",
+            "/exchangeRates/": r"\B/exchangeRates/([A-Z]{6}|)",
+        }
+
+        super().__init__(request, client_address, server)
+
+    def do_GET(self):
+        if not (re.fullmatch(self._url_regex["/currencies"], self.path) is None):
+            currencies_model = self._registry.get_model("CurrenciesModel")
+            currencies_view = self._registry.get_view("CurrenciesView")
+            try:
+                model_data, response_code = currencies_model.get_all_currencies(), 200
+
+            except AppException as error_object:
+                error_data, response_code = error_object.get_error_data(), error_object.response_code
+
+            if response_code == 200:
+                view_data = currencies_view.to_json_success(model_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+            elif response_code != 200:
+                view_data = currencies_view.to_json_error(error_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+
+        if not (re.fullmatch(self._url_regex["/currencies/"], self.path) is None):
+            currencies_model = self._registry.get_model("CurrenciesModel")
+            currencies_view = self._registry.get_view("CurrenciesView")
+            currency_code = self.path.split("/")[-1]
+            try:
+                if len(self.path.split("/")[-1]) == 0:
+                    raise CurrencyCodeMissing
+                model_data, response_code = currencies_model.get_currency_by_code(currency_code), 200
+
+            except AppException as error_object:
+                error_data, response_code = error_object.get_error_data(), error_object.response_code
+
+            if response_code == 200:
+                view_data = currencies_view.to_json_success(model_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+            elif response_code != 200:
+                view_data = currencies_view.to_json_error(error_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+        if not (re.fullmatch(self._url_regex["/exchangeRates"], self.path) is None):
+            exchange_rates_model = self._registry.get_model("ExchangeRatesModel")
+            exchange_rates_view = self._registry.get_view("ExchangeRatesView")
+
+            try:
+                model_data, response_code = exchange_rates_model.get_all_exchange_rates(), 200
+
+            except AppException as error_object:
+                error_data, response_code = error_object.get_error_data(), error_object.response_code
+
+            if response_code == 200:
+                view_data = exchange_rates_view.to_json_success(model_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+            elif response_code != 200:
+                view_data = exchange_rates_view.to_json_error(error_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+
+        if not (re.fullmatch(self._url_regex["/exchangeRates/"], self.path) is None):
+            exchange_rates_model = self._registry.get_model("ExchangeRatesModel")
+            exchange_rates_view = self._registry.get_view("ExchangeRatesView")
+
+            try:
+                if len(self.path.split("/")[-1]) < 6:
+                    pass
+
+                model_data, response_code = exchange_rates_model.get_by(), 200
+
+            except AppException as error_object:
+                error_data, response_code = error_object.get_error_data(), error_object.response_code
+
+            if response_code == 200:
+                view_data = exchange_rates_view.to_json_success(model_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+            elif response_code != 200:
+                view_data =exchange_rates_view.to_json_error(error_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+
+    def do_POST(self):
+        if not (re.fullmatch(self._url_regex["/currencies"], self.path) is None):
+            currencies_model = self._registry.get_model("CurrenciesModel")
+            currencies_view = self._registry.get_view("CurrenciesView")
+            content_length = int(self.headers["Content-Length"])
+            post_data = parse_qs(self.rfile.read(content_length).decode("UTF-8"))
+
+            try:
+                if len(post_data) != 3:
+                    raise CurrencyCodeMissing
+                code = post_data["code"][0]
+                name = post_data["name"][0]
+                sign = post_data["sign"][0]
+
+                model_data, response_code = currencies_model.add_new_currency(code, name, sign), 200
+
+            except AppException as error_object:
+                error_data, response_code = error_object.get_error_data(), error_object.response_code
+
+            if response_code == 200:
+                view_data = currencies_view.to_json_success(model_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+            elif response_code != 200:
+                view_data = currencies_view.to_json_error(error_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+
+
+
+
+    def build_and_send_http_response(self, response_code, view_data):
+        self.send_response(response_code)
+        self.send_header("Content-type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(view_data.encode("UTF-8"))
+

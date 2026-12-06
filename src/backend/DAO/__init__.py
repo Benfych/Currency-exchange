@@ -1,1 +1,2 @@
 from .sqlite_currencies_dao import SQLiteCurrenciesDAO
+from .sqlite_exchange_rates_dao import SqliteExchangeRatesDao

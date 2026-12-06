@@ -1,2 +1,2 @@
-from .handler import Handler
+from .rest_controller import Handler
 
