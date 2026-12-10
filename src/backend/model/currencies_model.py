@@ -19,7 +19,9 @@ class CurrenciesModel(Model):
         if len(unique_currency) != 0:
             raise CurrencyCodeAlreadyExists
         result = self._dao.add_currency(code, name, sign)
-        return result
+        if result:
+            return self._dao.get_by_code(code)
+        return None
 
 
 

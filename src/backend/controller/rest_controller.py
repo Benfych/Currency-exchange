@@ -1,5 +1,5 @@
 from http.server import BaseHTTPRequestHandler
-from ..exceptions import BDUnavailable, CurrencyCodeMissing, CurrencyNotFound, AppException
+from ..exceptions import CurrencyCodeMissing,AppException, CurrenciesCodeMissing, FormFieldMissing
 from urllib.parse import parse_qs
 from ..utils import Registry
 import re
@@ -20,6 +20,7 @@ class Handler(BaseHTTPRequestHandler):
             "/currencies/": r"\B/currencies/([A-Z]{3}|)",
             "/exchangeRates": r"\B/exchangeRates",
             "/exchangeRates/": r"\B/exchangeRates/([A-Z]{6}|)",
+            "/exchangeRate/": r"\B/exchangeRate/([A-Z]{6}|)"
         }
 
         super().__init__(request, client_address, server)
@@ -92,12 +93,11 @@ class Handler(BaseHTTPRequestHandler):
 
             try:
                 if len(self.path.split("/")[-1]) < 6:
-                    pass
+                    raise CurrenciesCodeMissing
 
-                base_cur_code = currencies_model.get_currency_by_code(self.path[:3])[0][0]
-                target_cur_code = currencies_model.get_currency_by_code(self.path[3:6])[0][0]
-
-                model_data, response_code = exchange_rates_model.get_by(), 200
+                base_cur_code = currencies_model.get_currency_by_code(self.path.split("/")[2][:3])[0][0]
+                target_cur_code = currencies_model.get_currency_by_code(self.path.split("/")[2][3:6])[0][0]
+                model_data, response_code = exchange_rates_model.get_exchange_rates_by_code(base_cur_code, target_cur_code), 200
 
             except AppException as error_object:
                 error_data, response_code = error_object.get_error_data(), error_object.response_code
@@ -111,16 +111,47 @@ class Handler(BaseHTTPRequestHandler):
                 self.build_and_send_http_response(response_code, view_data)
 
 
+
+
     def do_POST(self):
+        if not (re.fullmatch(self._url_regex["/exchangeRates"], self.path) is None):
+            exchange_rates_model = self._registry.get_model("ExchangeRatesModel")
+            currencies_model = self._registry.get_model("CurrenciesModel")
+            exchange_rates_view = self._registry.get_view("ExchangeRatesView")
+            content_length = int(self.headers["Content-Length"])
+            post_data = parse_qs(self.rfile.read(content_length).decode("UTF-8"))
+            try:
+                if len(self.path.split("/")[-1]) < 6:
+                    raise CurrenciesCodeMissing
+                if len(post_data) != 3:
+                    raise FormFieldMissing
+                base_cur_code = currencies_model.get_currency_by_code(post_data["baseCurrencyCode"])[0][0]
+                target_cur_code = currencies_model.get_currency_by_code(post_data["targetCurrencyCode"])[0][0]
+                rate = post_data["rate"][0]
+                model_data, response_code = exchange_rates_model.add_exchange_rate(base_cur_code, target_cur_code, rate), 200
+
+            except AppException as error_object:
+                error_data, response_code = error_object.get_error_data(), error_object.response_code
+
+            if response_code == 200:
+                view_data = exchange_rates_view.to_json_success(model_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+            elif response_code != 200:
+                view_data =exchange_rates_view.to_json_error(error_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+
+
         if not (re.fullmatch(self._url_regex["/currencies"], self.path) is None):
             currencies_model = self._registry.get_model("CurrenciesModel")
             currencies_view = self._registry.get_view("CurrenciesView")
             content_length = int(self.headers["Content-Length"])
             post_data = parse_qs(self.rfile.read(content_length).decode("UTF-8"))
-
             try:
-                if len(post_data) != 3:
-                    raise CurrencyCodeMissing
+                if ("name" and "code" and "sign" not in post_data) and len(post_data) != 3:
+                    raise FormFieldMissing
+
                 code = post_data["code"][0]
                 name = post_data["name"][0]
                 sign = post_data["sign"][0]
@@ -137,6 +168,38 @@ class Handler(BaseHTTPRequestHandler):
             elif response_code != 200:
                 view_data = currencies_view.to_json_error(error_data)
                 self.build_and_send_http_response(response_code, view_data)
+
+    def do_PATCH(self):
+        if not (re.fullmatch(self._url_regex["/exchangeRate/"], self.path) is None):
+            exchange_rates_model = self._registry.get_model("ExchangeRatesModel")
+            currencies_model = self._registry.get_model("CurrenciesModel")
+            exchange_rates_view = self._registry.get_view("ExchangeRatesView")
+            content_length = int(self.headers["Content-Length"])
+            post_data = parse_qs(self.rfile.read(content_length).decode("UTF-8"))
+
+            try:
+                if len(self.path.split("/")[-1]) < 6:
+                    raise CurrenciesCodeMissing
+                if ("rate" not in post_data) and (len(post_data) != 1):
+                    raise FormFieldMissing
+                new_rate = round(float(post_data["rate"][0]), 6)
+                base_cur_code = currencies_model.get_currency_by_code(self.path.split("/")[2][:3])[0][0]
+                target_cur_code = currencies_model.get_currency_by_code(self.path.split("/")[2][3:6])[0][0]
+                index_exchange_rate = exchange_rates_model.get_exchange_rates_by_code(base_cur_code, target_cur_code)[0][0]
+
+                model_data, response_code = exchange_rates_model.get_exchange_rates_by_code(index_exchange_rate, new_rate), 200
+
+            except AppException as error_object:
+                error_data, response_code = error_object.get_error_data(), error_object.response_code
+
+            if response_code == 200:
+                view_data = exchange_rates_view.to_json_success(model_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+            elif response_code != 200:
+                view_data = exchange_rates_view.to_json_error(error_data)
+                self.build_and_send_http_response(response_code, view_data)
+
 
 
     def build_and_send_http_response(self, response_code, view_data):

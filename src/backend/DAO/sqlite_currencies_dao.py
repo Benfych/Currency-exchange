@@ -31,11 +31,10 @@ class SQLiteCurrenciesDAO(CurrenciesDAO):
                 cursor = bd.cursor()
                 cursor.execute("INSERT INTO Currencies (Code, FullName, Sign) " "VALUES (?, ?, ?)",
                                (code, name, sign))
-                bd.commit()
                 result = cursor.execute("SELECT * FROM Currencies WHERE Currencies.CODE = ?",
                                         (code,)).fetchall()
                 cursor.close()
-                return result
+                return True
 
     except sql.DatabaseError:
         raise BDUnavailable
