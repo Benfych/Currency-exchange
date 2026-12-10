@@ -4,7 +4,6 @@ class Registry:
     и получения их в handler
 
     """
-
     _models = {}
     _views = {}
 

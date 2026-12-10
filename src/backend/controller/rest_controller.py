@@ -50,6 +50,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if len(self.path.split("/")[-1]) == 0:
                     raise CurrencyCodeMissing
+
                 model_data, response_code = currencies_model.get_currency_by_code(currency_code), 200
 
             except AppException as error_object:
@@ -63,7 +64,9 @@ class Handler(BaseHTTPRequestHandler):
                 view_data = currencies_view.to_json_error(error_data)
                 self.build_and_send_http_response(response_code, view_data)
 
+
         if not (re.fullmatch(self._url_regex["/exchangeRates"], self.path) is None):
+
             exchange_rates_model = self._registry.get_model("ExchangeRatesModel")
             exchange_rates_view = self._registry.get_view("ExchangeRatesView")
 
@@ -84,11 +87,15 @@ class Handler(BaseHTTPRequestHandler):
 
         if not (re.fullmatch(self._url_regex["/exchangeRates/"], self.path) is None):
             exchange_rates_model = self._registry.get_model("ExchangeRatesModel")
+            currencies_model = self._registry.get_model("CurrenciesModel")
             exchange_rates_view = self._registry.get_view("ExchangeRatesView")
 
             try:
                 if len(self.path.split("/")[-1]) < 6:
                     pass
+
+                base_cur_code = currencies_model.get_currency_by_code(self.path[:3])[0][0]
+                target_cur_code = currencies_model.get_currency_by_code(self.path[3:6])[0][0]
 
                 model_data, response_code = exchange_rates_model.get_by(), 200
 
@@ -132,12 +139,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.build_and_send_http_response(response_code, view_data)
 
 
-
-
-
     def build_and_send_http_response(self, response_code, view_data):
         self.send_response(response_code)
         self.send_header("Content-type", "text/html; charset=utf-8")
         self.end_headers()
         self.wfile.write(view_data.encode("UTF-8"))
+
 

@@ -7,6 +7,6 @@ class ExchangeRatesModel(Model):
     def get_all_exchange_rates(self):
         return self._dao.get_all_exchange_rates()
 
-    def get_exchange_rates_by_code(self, code):
-        return self._dao.get_exchange_rates_by_code(code)
+    def get_exchange_rates_by_code(self, base_cur_code, target_cur_code):
+        return self._dao.get_exchange_rates_by_code(base_cur_code, target_cur_code)
 
