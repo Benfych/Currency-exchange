@@ -13,7 +13,6 @@ class SQLiteCurrenciesDAO(CurrenciesDAO):
                 cursor = bd.cursor()
                 cursor.execute("SELECT * FROM Currencies")
                 result = cursor.fetchall()
-                print(result)
                 cursor.close()
                 return result
 

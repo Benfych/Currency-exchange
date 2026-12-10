@@ -37,15 +37,15 @@ class SqliteExchangeRatesDao(ExchangeRatesDAO):
                 cursor.close()
                 return True
 
-        def change_exchange_rates(self, base_сurrency_code, target_currency_code, rate):
+        def change_exchange_rates(self, exchange_rate_index, rate):
+            print(exchange_rate_index, rate)
             with sql.connect(self.bd_file_path) as bd:
                 cursor = bd.cursor()
                 cursor.execute(
-                    """INSERT INTO ExchangeRates  (BaseCurrencyId, TargetCurrencyId, Rate) 
-                       VALUES (?, ?, ?)""", (base_сurrency_code, target_currency_code, rate))
+                    """UPDATE ExchangeRates SET Rate = ? WHERE ID = ?""",
+                    (rate, exchange_rate_index))
                 cursor.close()
                 return True
-
 
     except sql.DatabaseError:
         raise BDUnavailable
