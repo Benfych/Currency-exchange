@@ -1,2 +1,2 @@
 from .currencies_model import CurrenciesModel
-from .exchange_rate_model import ExchangeRatesModel
+from .exchange_rates_model import ExchangeRatesModel

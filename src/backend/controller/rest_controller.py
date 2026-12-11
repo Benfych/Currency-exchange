@@ -92,8 +92,30 @@ class Handler(BaseHTTPRequestHandler):
                     raise CurrenciesCodeMissing
                 base_cur_code = self.path.split("/")[2][:3]
                 target_cur_code = self.path.split("/")[2][3:6]
-                model_data, response_code = exchange_rates_model.get_exchange_rates_by_code(base_cur_code,
-                                                                                            target_cur_code), 200
+                model_data, response_code = exchange_rates_model.get_exchange_rate_by_code(base_cur_code,
+                                                                                           target_cur_code), 200
+            except AppException as error_object:
+                error_data, response_code = error_object.get_error_data(), error_object.response_code
+
+            if response_code == 200:
+                view_data = exchange_rates_view.to_json_success(model_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+            elif response_code != 200:
+                view_data =exchange_rates_view.to_json_error(error_data)
+                self.build_and_send_http_response(response_code, view_data)
+
+
+        if not (re.fullmatch(self._url_regex["/exchangeRates/"], self.path) is None):
+            exchange_rates_model = self._registry.get_model("ExchangeRatesModel")
+            exchange_rates_view = self._registry.get_view("ExchangeRatesView")
+            try:
+                if len(self.path.split("/")[-1]) < 6:
+                    raise CurrenciesCodeMissing
+                base_cur_code = self.path.split("/")[2][:3]
+                target_cur_code = self.path.split("/")[2][3:6]
+                model_data, response_code = exchange_rates_model.get_exchange_rate_by_code(base_cur_code,
+                                                                                           target_cur_code), 200
             except AppException as error_object:
                 error_data, response_code = error_object.get_error_data(), error_object.response_code
 
@@ -164,16 +186,12 @@ class Handler(BaseHTTPRequestHandler):
             exchange_rates_view = self._registry.get_view("ExchangeRatesView")
             content_length = int(self.headers["Content-Length"])
             post_data = parse_qs(self.rfile.read(content_length).decode("UTF-8"))
-
             try:
                 if len(self.path.split("/")[-1]) < 6:
                     raise CurrenciesCodeMissing
                 if ("rate" not in post_data) and (len(post_data) != 1):
                     raise FormFieldMissing
-                # new_rate = round(float(post_data["rate"][0]), 6)
-                print(post_data["rate"])
-                new_rate = float(post_data["rate"][0])
-                print(new_rate)
+                new_rate = round(float(post_data["rate"][0]), 6)
                 if new_rate:
                     base_cur_code = self.path.split("/")[2][:3]
                     target_cur_code = self.path.split("/")[2][3:6]
