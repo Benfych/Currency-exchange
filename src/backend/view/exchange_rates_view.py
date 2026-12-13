@@ -43,21 +43,22 @@ class ExchangeRatesView:
         result_list = []
         data = ExchangeRatesView.sorted_data(data)
         for n in range(0, len(data) - 1, 2):
+            print(data)
             response_sample = {
-                                "id": data[n][2],
+                                "id": data[n][0],
                                 "baseCurrency": {
-                                    "id": data[n][4],
-                                    "code": data[n][5],
-                                    "name": data[n][6],
-                                    "sign": data[n][7],
+                                    "id": data[n][2],
+                                    "code": data[n][3],
+                                    "name": data[n][4],
+                                    "sign": data[n][5],
                                 },
                                 "targetCurrency": {
-                                    "id": data[n+1][4],
-                                    "code": data[n+1][5],
-                                    "name": data[n+1][6],
-                                    "sign": data[n+1][7],
+                                    "id": data[n+1][2],
+                                    "code": data[n+1][3],
+                                    "name": data[n+1][4],
+                                    "sign": data[n+1][5],
                                 },
-                                "rate": data[n][3]
+                                "rate": data[n][1]
                                 }
 
             result_list.append(response_sample)
@@ -76,6 +77,6 @@ class ExchangeRatesView:
     @staticmethod
     def sorted_data(data):
         for n in range(0, len(data) - 1, 2):
-            if data[n][0] != data[n][4]:
+            if data[n][6] != data[n][2]:
                 data[n], data[n + 1] = data[n+1], data[0]
         return data

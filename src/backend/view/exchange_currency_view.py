@@ -40,12 +40,13 @@ class ExchangeCurrencyView:
 
     @staticmethod
     def to_json_success(data):
+        print(data)
         response_sample = {
                             "baseCurrency": {
                                 "id": data[0][2],
-                                "name": data[0][4],
-                                "code": data[0][3],
-                                "sign": data[0][5]
+                                "code": data[0][4],
+                                "name": data[0][3],
+                                "sign": data[0][5],
                             },
                             "targetCurrency": {
                                 "id": data[1][2],

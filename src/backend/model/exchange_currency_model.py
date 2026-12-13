@@ -15,12 +15,12 @@ class ExchangeCurrencyModel:
             AB.append((rate, amount, converted_amount))
             return AB
 
-        BA = (self._exchange_rates_dao.get_exchange_rates_by_code(target_cur_index,base_cur_index))
+        BA = (self._exchange_rates_dao.get_exchange_rates_by_code(target_cur_index, base_cur_index))
         if len(BA) != 0:
             rate = BA[0][1]
             converted_amount = round(float(amount) / rate, 2)
             BA.append([rate, amount, converted_amount])
-
+            return BA
 
 
 

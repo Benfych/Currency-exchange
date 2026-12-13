@@ -10,10 +10,10 @@ class SQLiteExchangeRatesDao(ExchangeRatesDAO):
         def get_all_exchange_rates(self):
             with sql.connect(self.bd_file_path) as bd:
                 cursor = bd.cursor()
-                cursor.execute("SELECT ExchangeRates.BaseCurrencyId, ExchangeRates.TargetCurrencyId,"
-                               "ExchangeRates.ID, ExchangeRates.Rate, Currencies.* FROM Currencies "
-                               "INNER JOIN ExchangeRates ON ExchangeRates.BaseCurrencyId = Currencies.ID OR "
-                               "ExchangeRates.TargetCurrencyId = Currencies.ID")
+                cursor.execute("SELECT ExchangeRates.ID, ExchangeRates.Rate, Currencies.*, ExchangeRates.BaseCurrencyId,"
+                               "ExchangeRates.TargetCurrencyId FROM Currencies "
+                               "INNER JOIN ExchangeRates ON ExchangeRates.BaseCurrencyId = Currencies.ID "
+                               "OR ExchangeRates.TargetCurrencyId = Currencies.ID")
 
                 result = cursor.fetchall()
                 cursor.close()
@@ -23,7 +23,9 @@ class SQLiteExchangeRatesDao(ExchangeRatesDAO):
             with sql.connect(self.bd_file_path) as bd:
                 cursor = bd.cursor()
                 cursor.execute(
-                    """SELECT ExchangeRates.BaseCurrencyId, ExchangeRates.TargetCurrencyId, ExchangeRates.ID, ExchangeRates.Rate, Currencies.* FROM ExchangeRates INNER JOIN Currencies 
+                    """SELECT ExchangeRates.ID, ExchangeRates.Rate, Currencies.*, 
+                            ExchangeRates.BaseCurrencyId, ExchangeRates.TargetCurrencyId
+                            FROM ExchangeRates INNER JOIN Currencies 
                             ON (ExchangeRates.BaseCurrencyId = ? AND ExchangeRates.TargetCurrencyId = ?)
                             AND (Currencies.ID = ? or Currencies.ID = ?)""", (base_сurrency_code, target_currency_code)*2)
                 result = cursor.fetchall()
