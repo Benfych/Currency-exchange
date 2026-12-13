@@ -8,3 +8,4 @@ port = "8080"
 sqlite_conf = {
     "file_path": "test.db"
 }
+

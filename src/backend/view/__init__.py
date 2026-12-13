@@ -1,2 +1,3 @@
 from .currencies_view import CurrenciesView
 from .exchange_rates_view import ExchangeRatesView
+from .exchange_currency_view import ExchangeCurrencyView
